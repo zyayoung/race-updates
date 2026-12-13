@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race Updates — F1 Live Feed</title>
+<style>
+:root{--bg:#0b0e14;--card:#161b26;--fg:#e6edf3;--mut:#8b949e;--acc:#3fb950;--red:#f85149;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);padding:24px;max-width:960px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid #21262d;border-radius:10px;padding:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid #21262d}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase}
+.pos{color:var(--acc);font-weight:700;width:28px}
+.win{color:var(--red);font-weight:700}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.upcoming{font-size:13px}
+.upcoming div{padding:5px 0;border-bottom:1px solid #21262d}
+.upcoming .date{color:var(--mut);font-size:11px}
+.err{color:var(--red);font-size:13px}
+.foot{color:var(--mut);font-size:11px;margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<h1><span class="live"></span>Race Updates</h1>
+<div class="sub">Live F1 schedule &amp; latest results — powered by the Ergast motor racing API. Auto-refreshes every 60s.</div>
+<div class="grid">
+  <div class="card">
+    <h2>Latest Race Result</h2>
+    <div id="lastresult"><em>Loading…</em></div>
+  </div>
+  <div class="card">
+    <h2>Upcoming Races</h2>
+    <div id="upcoming" class="upcoming"><em>Loading…</em></div>
+  </div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>Season Standings — Drivers</h2>
+  <div id="standings"><em>Loading…</em></div>
+</div>
+<div class="foot">Built for Superteam Vietnam "Build Station: Winter Challenge | Race Updates". Data: ergast.com/api/f1.</div>
+<script>
+var API='https://ergast.com/api/f1';
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function load(){
+  fetch(API+'/current.json').then(function(r){return r.json();}).then(function(j){
+    var races=j.MRData.RaceTable.Races;
+    var now=new Date();
+    var up=races.filter(function(r){return new Date(r.date+'T20:00:00Z')>now;}).slice(0,6);
+    var upHtml=up.length?up.map(function(r){
+      return '<div><strong>'+esc(r.raceName)+'</strong> <span class="date">'+esc(r.date)+' · '+esc(r.Circuit.location)+'</span></div>';
+    }).join(''):'<em>No upcoming races this season.</em>';
+    document.getElementById('upcoming').innerHTML=upHtml;
+    // latest result
+    var last=races.filter(function(r){return new Date(r.date+'T20:00:00Z')<=now;}).pop();
+    if(!last){document.getElementById('lastresult').innerHTML='<em>Season not started.</em>';return;}
+    return fetch(API+'/current/'+last.round+'/results.json').then(function(r){return r.json();}).then(function(rj){
+      var res=rj.MRData.RaceTable.Races[0].Results;
+      var html='<table><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Points</th></tr>';
+      for(var i=0;i<Math.min(5,res.length);i++){
+        var x=res[i];
+        html+='<tr><td class="pos">'+esc(x.position)+'</td><td>'+esc(x.givenName)+' '+esc(x.familyName)+'</td><td>'+esc(x.Constructor.name)+'</td><td>'+esc(x.points)+'</td></tr>';
+      }
+      html+='</table><div style="margin-top:8px;font-size:12px;color:var(--mut)">Winner: <span class="win">'+esc(res[0].givenName)+' '+esc(res[0].familyName)+'</span> · '+esc(last.raceName)+'</div>';
+      document.getElementById('lastresult').innerHTML=html;
+    });
+  }).catch(function(e){document.getElementById('lastresult').innerHTML='<span class="err">Error: '+esc(e.message)+'</span>';});
+  // standings
+  fetch(API+'/current/driverStandings.json').then(function(r){return r.json();}).then(function(j){
+    var s=j.MRData.StandingsTable.StandingsLists[0].DriverStandings;
+    var html='<table><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Pts</th></tr>';
+    for(var i=0;i<Math.min(10,s.length);i++){
+      var x=s[i];
+      html+='<tr><td class="pos">'+esc(x.position)+'</td><td>'+esc(x.givenName)+' '+esc(x.familyName)+'</td><td>'+esc(x.Constructors[0].name)+'</td><td>'+esc(x.points)+'</td></tr>';
+    }
+    html+='</table>';
+    document.getElementById('standings').innerHTML=html;
+  }).catch(function(){});
+}
+load();
+setInterval(load,60000);
+</script>
+</body>
+</html>
