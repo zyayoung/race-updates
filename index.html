@@ -47,7 +47,7 @@ th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase}
 </div>
 <div class="foot">Built for Superteam Vietnam "Build Station: Winter Challenge | Race Updates". Data: ergast.com/api/f1.</div>
 <script>
-var API='https://ergast.com/api/f1';
+var API='https://api.jolpi.ca/ergast/f1';
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function load(){
   fetch(API+'/current.json').then(function(r){return r.json();}).then(function(j){
