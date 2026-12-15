@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,724
+Build Station: Winter Challenge Race Update
+
+2
+00:00:08,724 --> 00:00:16,589
+What is Build Station? A race-update tracker for Solana's winter cohort
+
+3
+00:00:16,589 --> 00:00:25,359
+I registered my product: Privacy-ring trade journal on Solana
+
+4
+00:00:25,359 --> 00:00:32,335
+Race update — Week 1 Wallet connection shipped, privacy rings tested
+
+5
+00:00:32,335 --> 00:00:40,859
+Race update — Week 2 Cross-wallet P&L dashboard live
+
+6
+00:00:40,859 --> 00:00:49,039
+Why it matters Visible progress, not promises
+
+7
+00:00:49,039 --> 00:00:57,634
+How to join Register a product, submit race updates
+
+8
+00:00:57,634 --> 00:01:03,044
+Thanks for watching #WinterChallenge #Solana @SuperteamVN
